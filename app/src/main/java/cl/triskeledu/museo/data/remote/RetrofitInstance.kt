@@ -1,5 +1,6 @@
 package cl.triskeledu.museo.data.remote
 
+import okhttp3.ConnectionPool
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -16,9 +17,12 @@ object RetrofitInstance {
     const val URL_TIENDA = "$HOST:8083/"
 
     // Espera como máximo 5 segundos para conectar: así, si el backend está apagado, la app avisa rápido.
+    // ConnectionPool(0, ...) = no guarda conexiones abiertas para reutilizarlas: cada petición abre una nueva.
+    // Así, si se desconecta el teléfono (desconectar.bat) o se apaga el backend, la app lo nota de inmediato.
     private val http = OkHttpClient.Builder()
         .connectTimeout(5, TimeUnit.SECONDS)
         .readTimeout(15, TimeUnit.SECONDS)
+        .connectionPool(ConnectionPool(0, 1, TimeUnit.SECONDS))
         .build()
 
     private fun crear(url: String): Retrofit = Retrofit.Builder()

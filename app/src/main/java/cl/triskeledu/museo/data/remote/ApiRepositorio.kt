@@ -15,7 +15,7 @@ import retrofit2.HttpException
 import java.io.IOException
 
 // Mensaje cuando el teléfono no llega al backend (apagado, sin adb reverse o sin red).
-const val SIN_CONEXION = "No se pudo conectar con el servidor. Revisa que el backend esté encendido."
+const val SIN_CONEXION = "Sin conexión: la app no está enlazada con el backend. Revisa que los microservicios estén encendidos."
 
 // Todas las llamadas a los 3 microservicios. Cada función devuelve Result: éxito con el dato, o error con un mensaje claro.
 // Las APIs llegan por el constructor (inyección de dependencias): la app usa las reales y las pruebas usan unas simuladas.
