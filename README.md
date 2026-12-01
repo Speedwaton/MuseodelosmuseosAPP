@@ -158,6 +158,10 @@ Las contraseñas aparecen ocultas.
 
 ![Configuración de la firma de la APK en Android Studio](docs/firma-apk.png)
 
+Después se elige la variante **release** y se genera la APK firmada:
+
+![Selección de la variante release para generar la APK firmada](docs/firma-apk-release.png)
+
 - **Almacén de claves:** se guarda fuera del proyecto (`C:\key apk\key`) y **no se sube al repositorio**, igual que la APK firmada.
 - **Alias:** `key0`, con validez de 25 años.
 - **Certificado:** nombre del autor, DUOC UC, Santiago, Chile.
