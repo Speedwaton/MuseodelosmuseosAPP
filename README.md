@@ -151,6 +151,17 @@ El JSON lleva `tipo` (`museo`, `exposicion`, `publicacion`, `producto`, `curso`)
 - Pagos, courier y validación oficial de stock son simulados.
 - La sesión no persiste al cerrar la app y el idioma solo se guarda como preferencia.
 
+## Firma de la APK (configuración)
+
+Captura de la creación del almacén de claves en Android Studio (**Build → Generate Signed App Bundle / APK → Create new...**).
+Las contraseñas aparecen ocultas.
+
+![Configuración de la firma de la APK en Android Studio](docs/firma-apk.png)
+
+- **Almacén de claves:** se guarda fuera del proyecto (`C:\key apk\key`) y **no se sube al repositorio**, igual que la APK firmada.
+- **Alias:** `key0`, con validez de 25 años.
+- **Certificado:** nombre del autor, DUOC UC, Santiago, Chile.
+
 ## Planificación (Trello)
 
 Tablero **Museo de los Museos — DSY1105**, con la distribución de tareas entre Giancarlo Ovalle y Andrés Carreño.
