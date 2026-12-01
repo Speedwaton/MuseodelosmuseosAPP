@@ -150,3 +150,13 @@ El JSON lleva `tipo` (`museo`, `exposicion`, `publicacion`, `producto`, `curso`)
 - Notificaciones push reales (FCM) requieren Firebase; hoy son avisos locales por usuario.
 - Pagos, courier y validación oficial de stock son simulados.
 - La sesión no persiste al cerrar la app y el idioma solo se guarda como preferencia.
+
+## Planificación (Trello)
+
+Tablero **Museo de los Museos — DSY1105**, con la distribución de tareas entre Giancarlo Ovalle y Andrés Carreño.
+
+![Tablero de Trello con la distribución de tareas](docs/trello.png)
+
+- **Listas:** Por hacer, En progreso, En revisión y Listo. La lista *Listo* es larga, así que en la imagen aparece en tres columnas.
+- **Etiquetas:** azul = App Android · verde = Backend (Spring Boot) · amarillo = Pruebas · morado = Documentación y entrega.
+- Cada tarjeta indica quién la realizó.
