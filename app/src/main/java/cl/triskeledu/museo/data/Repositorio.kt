@@ -8,8 +8,12 @@ import cl.triskeledu.museo.util.notificar
 // Intermediario entre el ViewModel y los datos.
 // - api: los 3 microservicios del backend (la fuente de verdad).
 // - dao: la base local Room, que guarda una copia para mostrarla en pantalla aunque se corte la conexión.
-class Repositorio(private val context: Context, val api: ApiRepositorio = ApiRepositorio()) {
-    val dao = BaseDatos.obtener(context).dao()
+// api y dao llegan por el constructor (con valores por defecto) para que las pruebas usen unos simulados.
+class Repositorio(
+    private val context: Context,
+    val api: ApiRepositorio = ApiRepositorio(),
+    val dao: MuseoDao = BaseDatos.obtener(context).dao(),
+) {
 
     // ms-usuarios revisa correo, contraseña, rol y si la cuenta está activa. La cuenta se guarda en la caché.
     suspend fun iniciarSesion(correo: String, clave: String, rol: Rol): Result<Usuario> =

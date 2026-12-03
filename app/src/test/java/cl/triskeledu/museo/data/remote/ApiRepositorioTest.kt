@@ -28,7 +28,7 @@ import java.io.IOException
 // Clase     : ApiRepositorioTest
 // Propósito : Prueba la capa de red con las 3 APIs simuladas (MockK). No se conecta al backend.
 // ================================================================================================
-class ApiRepositorioTest {
+class   ApiRepositorioTest {
 
     private val usuarios = mockk<UsuariosApi>()          // API falsa de ms-usuarios
     private val museos = mockk<MuseosApi>()              // API falsa de ms-museos
@@ -154,5 +154,90 @@ class ApiRepositorioTest {
             Solicitud(id = 2, usuarioId = 3, tipo = "Compra", resumen = "x", estado = EstadoSolicitud.ENVIADO)
 
         repo.cambiarEstadoSolicitud(2, EstadoSolicitud.ENVIADO).getOrThrow().estado shouldBe EstadoSolicitud.ENVIADO
+    }
+
+    // Prueba    : registro de cliente
+    // Verifica  : que limpie el nombre y el correo antes de enviarlos a ms-usuarios.
+    @Test
+    fun registrar_limpiaNombreYCorreo() = runTest {
+        val enviado = slot<RegistroBody>()
+        coEvery { usuarios.registrar(capture(enviado)) } returns clienteDto
+
+        repo.registrar("  Ana Prueba ", " Ana@Museo.demo", "Museo2026", "🎨").isSuccess shouldBe true
+
+        enviado.captured shouldBe RegistroBody("Ana Prueba", "ana@museo.demo", "Museo2026", "🎨")
+    }
+
+    // Prueba    : cuentas, perfil y activar cuenta
+    // Verifica  : que conviertan la respuesta en Usuario y envíen los datos correctos.
+    @Test
+    fun cuentas_perfil_yActivar() = runTest {
+        coEvery { usuarios.listar() } returns listOf(clienteDto)
+        val perfil = slot<PerfilBody>()
+        coEvery { usuarios.actualizarPerfil(3, capture(perfil)) } returns clienteDto.copy(nombre = "Cliente Nuevo")
+        coEvery { usuarios.cambiarActivo(3, ActivoBody(false)) } returns clienteDto.copy(activo = false)
+        val u = Usuario(3, "Cliente Nuevo", "cliente@museo.demo", "", Rol.CLIENTE, "🏺", textoGrande = true)
+
+        repo.usuarios().getOrThrow().single().correo shouldBe "cliente@museo.demo"
+        repo.guardarPerfil(u).getOrThrow().nombre shouldBe "Cliente Nuevo"
+        repo.cambiarActivoUsuario(3, false).getOrThrow().activo shouldBe false
+
+        perfil.captured shouldBe PerfilBody("Cliente Nuevo", "🏺", true, true, "es")
+    }
+
+    // Prueba    : buscar por código QR
+    // Verifica  : que pida el museo y el producto a su microservicio.
+    @Test
+    fun buscarPorCodigo_museoYProducto() = runTest {
+        val m = Museo(4, "Museo del Prado", "España", "Madrid", "Pintura europea.", "Arte", "Arte", 40.4, -3.7, "https://x.es", codigo = "MUS-004")
+        val p = Producto(6, "Luxómetro", Categoria.ARTICULO, "Mide la luz.", 64_900, 5, 250, codigo = "PRD-006")
+        coEvery { museos.porCodigo("MUS-004") } returns m
+        coEvery { tienda.productoPorCodigo("PRD-006") } returns p
+
+        repo.museoPorCodigo("MUS-004").getOrThrow() shouldBe m
+        repo.productoPorCodigo("PRD-006").getOrThrow() shouldBe p
+    }
+
+    // Prueba    : revisar ficha sin observación
+    // Verifica  : que una observación en blanco se envíe como null.
+    @Test
+    fun revisarMuseo_observacionEnBlanco_seEnviaNull() = runTest {
+        val enviado = slot<RevisionBody>()
+        coEvery { museos.revisar(12, capture(enviado)) } returns
+            Museo(12, "Museo de la Memoria", "Chile", "Santiago", "Memoria.", "Historia", "Historia", -33.4, -70.6, "https://x.cl",
+                codigo = "MUS-012", estado = EstadoFicha.PUBLICADO)
+
+        repo.revisarMuseo(12, EstadoFicha.PUBLICADO, "   ").isSuccess shouldBe true
+
+        enviado.captured shouldBe RevisionBody(EstadoFicha.PUBLICADO, null)
+    }
+
+    // Prueba    : actualizar y desactivar producto
+    // Verifica  : que un producto con id use PUT y que se pueda desactivar.
+    @Test
+    fun guardarProducto_existente_usaPut_yDesactivar() = runTest {
+        val p = Producto(10, "Higrómetro digital", Categoria.ARTICULO, "Mide la humedad de las salas.", 29_900, 8, 200, codigo = "PRD-010")
+        coEvery { tienda.actualizarProducto(10, any()) } returns p
+        coEvery { tienda.cambiarActivoProducto(10, ActivoBody(false)) } returns p.copy(activo = false)
+
+        repo.guardarProducto(p).getOrThrow().id shouldBe 10
+        repo.cambiarActivoProducto(10, false).getOrThrow().activo shouldBe false
+
+        coVerify(exactly = 0) { tienda.crearProducto(any()) }
+    }
+
+    // Prueba    : solicitudes y consulta por un curso
+    // Verifica  : que traiga las solicitudes del cliente y envíe la consulta sin espacios sobrantes.
+    @Test
+    fun solicitudes_yPedirInformacion() = runTest {
+        val s = Solicitud(id = 4, usuarioId = 3, tipo = "Información", resumen = "Curso de conservación")
+        coEvery { tienda.solicitudes(3) } returns listOf(s)
+        val enviado = slot<InformacionBody>()
+        coEvery { tienda.pedirInformacion(capture(enviado)) } returns s
+
+        repo.solicitudes(3).getOrThrow() shouldBe listOf(s)
+        repo.pedirInformacion(3, 1, "  ¿Tiene certificado?  ").isSuccess shouldBe true
+
+        enviado.captured shouldBe InformacionBody(3, 1, "¿Tiene certificado?")
     }
 }

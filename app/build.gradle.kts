@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.kotlin.android)      // Escrita en Kotlin
     alias(libs.plugins.kotlin.compose)      // Que usa Jetpack Compose
     alias(libs.plugins.kotlin.kapt)         // Procesador de anotaciones para Room
+    jacoco                                  // Mide la cobertura de las pruebas unitarias
 }
 
 android {
@@ -21,6 +22,10 @@ android {
     }
 
     buildTypes {
+        // Registra qué líneas ejecutan las pruebas unitarias (para el reporte de cobertura).
+        debug {
+            enableUnitTestCoverage = true
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(
@@ -100,4 +105,37 @@ kapt {
         // Room exporta aquí un JSON por cada versión de la base (necesario para migraciones).
         arg("room.schemaLocation", "$projectDir/schemas")
     }
+}
+
+// ---------------------------------------------------------------- Cobertura de las pruebas (JaCoCo)
+// Solo cuenta la lógica de la app: ViewModel, reglas (model) y la capa de datos (repositorios).
+// Las pantallas de Compose, el código que genera Room y las utilidades de Android no son lógica de negocio.
+val clasesDeLogica = listOf(
+    "cl/triskeledu/museo/ViewModel*",
+    "cl/triskeledu/museo/model/**",
+    "cl/triskeledu/museo/data/Repositorio*",
+    "cl/triskeledu/museo/data/remote/ApiRepositorio*",
+)
+
+fun JacocoReportBase.datosDeCobertura() {
+    dependsOn("testDebugUnitTest")
+    classDirectories.setFrom(fileTree(layout.buildDirectory.dir("tmp/kotlin-classes/debug")) { include(clasesDeLogica) })
+    sourceDirectories.setFrom(files("src/main/java"))
+    executionData.setFrom(fileTree(layout.buildDirectory) { include("outputs/unit_test_code_coverage/debugUnitTest/*.exec") })
+}
+
+// gradlew.bat coberturaLogica -> reporte HTML en <carpeta de compilación>/app/reports/jacoco/coberturaLogica/html/index.html
+tasks.register<JacocoReport>("coberturaLogica") {
+    group = "verification"
+    description = "Reporte HTML de cobertura de la lógica de la app."
+    datosDeCobertura()
+    reports { html.required.set(true); xml.required.set(true) }
+}
+
+// gradlew.bat verificarCobertura -> falla si las pruebas cubren menos del 80 % de las líneas de la lógica.
+tasks.register<JacocoCoverageVerification>("verificarCobertura") {
+    group = "verification"
+    description = "Exige al menos 80 % de cobertura de líneas en la lógica de la app."
+    datosDeCobertura()
+    violationRules { rule { limit { counter = "LINE"; minimum = "0.80".toBigDecimal() } } }
 }

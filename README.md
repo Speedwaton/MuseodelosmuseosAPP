@@ -108,13 +108,31 @@ kotlinx-coroutines-test (`runTest`). Ninguna se conecta al backend.
 
 | Archivo | Qué verifica |
 |---|---|
-| `test/.../data/remote/ApiRepositorioTest.kt` | Con las 3 APIs simuladas: login, mensajes de error del servidor (401, 409, 500), backend apagado, compra, crear o actualizar fichas y productos |
-| `test/.../ViewModelTest.kt` | Con el repositorio simulado: validación del login, login correcto y rechazado, registro con clave débil, compra correcta y compra sin stock |
-| `test/.../LogicaTest.kt` | Validaciones, cálculo de envío, lector QR, permisos por rol y cifrado de contraseñas |
+| `test/.../data/remote/ApiRepositorioTest.kt` | Con las 3 APIs simuladas: login, registro, perfil, cuentas, mensajes de error del servidor (401, 409, 500), backend apagado, compra, fichas, productos, QR y solicitudes (15 pruebas) |
+| `test/.../data/RepositorioTest.kt` | Qué descarga del backend cada rol, qué guarda en Room, que sin conexión se conserva la copia local y a quién se avisa (9 pruebas) |
+| `test/.../ViewModelTest.kt` | Validación del login, login correcto y rechazado, registro con clave débil, compra correcta y compra sin stock (6 pruebas) |
+| `test/.../ViewModelFuncionesTest.kt` | Navegación y permisos, registro, favoritos, revisión de fichas, formularios de ficha y producto, catálogo, carrito, envío, consultas, códigos QR, avisos y perfil (27 pruebas) |
+| `test/.../LogicaTest.kt` | Validaciones, cálculo de envío, lector QR, permisos por rol, pantallas de los avisos y cifrado de contraseñas (9 pruebas) |
+| `androidTest/.../PantallaAccesoTest.kt` | Pantalla de inicio de sesión con Compose: campos vacíos, cuenta demo, backend apagado y clave incorrecta (en un dispositivo) |
 | `androidTest/.../MigracionTest.kt` | Migración de Room 1 → 2 (en un dispositivo) |
 
-Para que se puedan probar, el `ViewModel` y el `ApiRepositorio` reciben sus dependencias por el constructor
-(inyección de dependencias), con un valor por defecto para que la app funcione igual.
+Total: **66 pruebas unitarias** (se ejecutan en el PC) y 5 instrumentadas (en el teléfono).
+
+Para que se puedan probar, el `ViewModel`, el `Repositorio` y el `ApiRepositorio` reciben sus dependencias por el
+constructor (inyección de dependencias), con un valor por defecto para que la app funcione igual.
+
+### Cobertura (mínimo 80 %)
+
+Las pruebas cubren el **97 % de las líneas de la lógica** de la app: ViewModel, reglas (`model`) y capa de datos
+(`Repositorio` y `ApiRepositorio`). Las pantallas de Compose, el código que genera Room y las utilidades de Android
+no se cuentan porque no son lógica de negocio.
+
+```bash
+gradlew.bat coberturaLogica      # Reporte HTML: <carpeta de compilación>\app\reports\jacoco\coberturaLogica\html\index.html
+gradlew.bat verificarCobertura   # Falla si la cobertura de la lógica baja del 80 %
+```
+
+![Reporte de cobertura de la app](docs/cobertura-app.png)
 
 ## APK firmada
 

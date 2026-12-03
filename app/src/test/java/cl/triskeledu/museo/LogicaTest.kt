@@ -8,6 +8,7 @@ import cl.triskeledu.museo.model.Rol
 import cl.triskeledu.museo.model.Seguridad
 import cl.triskeledu.museo.model.Validar
 import cl.triskeledu.museo.model.calcularEnvio
+import cl.triskeledu.museo.model.clp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -53,6 +54,42 @@ class LogicaTest {
         assertFalse(Pantalla.Catalogo.permitida(Rol.INVESTIGADOR))
         assertFalse(Pantalla.Escaner.permitida(Rol.ADMINISTRADOR))
         assertEquals(Pantalla.Museo(3), Pantalla.desde("museo:3"))
+    }
+
+    @Test fun capacidadesDeCadaRol() {
+        assertTrue(Rol.ADMINISTRADOR.gestiona && Rol.ADMINISTRADOR.veCatalogo && !Rol.ADMINISTRADOR.escanea)
+        assertTrue(Rol.INVESTIGADOR.editaFichas && Rol.INVESTIGADOR.veNoPublicadas && !Rol.INVESTIGADOR.veCatalogo)
+        assertTrue(Rol.CLIENTE.compra && Rol.CLIENTE.escanea && !Rol.CLIENTE.editaFichas && !Rol.CLIENTE.veNoPublicadas)
+    }
+
+    @Test fun pantallasPermitidasPorRol() {
+        assertTrue(Pantalla.FichaProducto(null).permitida(Rol.ADMINISTRADOR))
+        assertFalse(Pantalla.FichaProducto(1).permitida(Rol.CLIENTE))
+        assertTrue(Pantalla.FichaMuseo(null).permitida(Rol.INVESTIGADOR))
+        assertFalse(Pantalla.FichaMuseo(2).permitida(Rol.CLIENTE))
+        assertFalse(Pantalla.Solicitudes.permitida(Rol.INVESTIGADOR))
+        assertTrue(Pantalla.ResultadoQr.permitida(Rol.CLIENTE))
+        assertTrue(Pantalla.Mapa.permitida(Rol.CLIENTE))        // Las demás pantallas las ven todos
+    }
+
+    @Test fun pantallaDesdeElDestinoDeUnAviso() {
+        assertEquals(Pantalla.Producto(6), Pantalla.desde("producto:6"))
+        assertEquals(Pantalla.Solicitudes, Pantalla.desde("solicitudes"))
+        assertEquals(Pantalla.Catalogo, Pantalla.desde("catalogo"))
+        assertEquals(Pantalla.Mapa, Pantalla.desde("mapa"))
+        assertNull(Pantalla.desde(null))
+        assertNull(Pantalla.desde("museo:abc"))   // id inválido
+        assertNull(Pantalla.desde("otra"))
+    }
+
+    @Test fun textosCodigosYFormatos() {
+        assertEquals("Campo obligatorio", Validar.texto("  "))
+        assertEquals("Escribe al menos 3 caracteres", Validar.texto("ab"))
+        assertNull(Validar.codigo("MUS-004"))
+        assertNotNull(Validar.codigo("x"))
+        assertNotNull(Validar.url("www.sin-protocolo.cl"))
+        assertEquals("$12.500", clp(12_500))
+        assertTrue(LectorQr.generar("museo", "MUS-004", "Prado", "https://x.es").contains("\"url\""))
     }
 
     @Test fun contrasenaConHash() {
